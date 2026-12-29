@@ -3,7 +3,9 @@ import { MORE_OUTPUT_MARKER } from '../parser/repair';
 import type { Report } from '../rules/types';
 import { CATEGORIES } from '../rules/types';
 import { FindingDetail } from './FindingViews';
+import type { Tool } from '../parser/types';
 import type { LoadedReport } from './loadReport';
+import { TOOL_NAMES } from './loadReport';
 import { OpenScreen } from './OpenScreen';
 import { FindingsPage, RawPage, ReviewPage, SearchPage, SectionsPage, StartPage } from './pages';
 
@@ -54,7 +56,8 @@ interface ViewerProps {
 }
 
 function Viewer({ loaded, onAddMore, onClose }: ViewerProps) {
-  const { report, fileName, guessedEncoding } = loaded;
+  const { report, fileName, guessedEncoding, correctedFrom } = loaded;
+  const toolName = TOOL_NAMES[report.scan.tool];
   const { host } = report.scan;
   const [page, setPage] = useState<Page>('start');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -78,7 +81,7 @@ function Viewer({ loaded, onAddMore, onClose }: ViewerProps) {
     <div className="viewer">
       <header>
         <div className="host">
-          <strong>{host.name ?? fileName}</strong>
+          <strong>{host.name ?? fileName} <span className="tool-tag">{toolName}</span></strong>
           <span>{[host.os, host.user && `scanned as ${host.user}`].filter(Boolean).join(' · ')}</span>
         </div>
         <input type="search" aria-label="Search the scan" placeholder="Search the scan" value={query}
@@ -95,6 +98,7 @@ function Viewer({ loaded, onAddMore, onClose }: ViewerProps) {
         ))}
       </nav>
       <main ref={content} tabIndex={-1}>
+        {correctedFrom && <p className="notice">This looks like {toolName} output, so it was read as {toolName} instead of {TOOL_NAMES[correctedFrom]}.</p>}
         {guessedEncoding && <p className="notice">This file uses an older text format, so accented letters may look wrong.</p>}
         {selected ? <FindingDetail key={selected.id} finding={selected} onBack={() => select(null)} />
           : deferredQuery.trim() ? <SearchPage report={report} query={deferredQuery} onSelect={select} />
@@ -107,8 +111,10 @@ function Viewer({ loaded, onAddMore, onClose }: ViewerProps) {
 export function App() {
   const [loaded, setLoaded] = useState<LoadedReport | null>(null);
   const [draft, setDraft] = useState('');
+  const [tool, setTool] = useState<Tool>('winpeas');
+  const load = (next: LoadedReport) => { setTool(next.report.scan.tool); setLoaded(next); };
   const reopenWith = (text: string) => { setDraft(text); setLoaded(null); };
   return loaded
     ? <Viewer loaded={loaded} onAddMore={() => reopenWith(`${loaded.text.trimEnd()}\n${MORE_OUTPUT_MARKER}\n`)} onClose={() => reopenWith('')} />
-    : <OpenScreen initialText={draft} onLoad={setLoaded} />;
+    : <OpenScreen initialText={draft} tool={tool} onTool={setTool} onLoad={load} />;
 }

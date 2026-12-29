@@ -24,7 +24,7 @@ function RepairNotices({ scan }: { readonly scan: Scan }) {
         <p className="notice">The start of this scan is missing. Scroll up in your terminal, copy the earlier part, then choose “Add more output” and paste it at the top. If it’s gone, save the scan to a file instead.</p>
       )}
       {embeddedScan && (
-        <p className="notice">Another winPEAS scan appears inside this one and wasn’t read. If you pasted two scans together, open the first, then use “Add more output” for the second.</p>
+        <p className="notice">Another scan appears inside this one and wasn’t read. If you pasted two scans together, open the first, then use “Add more output” for the second.</p>
       )}
       {repairs.length > 0 && <p className="notice">Cleaned up the text: {repairs.join(' and ')}.</p>}
     </>
@@ -32,8 +32,8 @@ function RepairNotices({ scan }: { readonly scan: Scan }) {
 }
 
 function OmittedNotice({ report }: { readonly report: Report }) {
-  const { administratorAccess, ownFiles, unlikelyFiles, otherNames } = report.omitted;
-  if (administratorAccess + ownFiles + unlikelyFiles + otherNames === 0) return null;
+  const { administratorAccess, ownFiles, unlikelyFiles, otherNames, redLines, alertLines, passwordLines } = report.omitted;
+  if (Object.values(report.omitted).every((count) => count === 0)) return null;
   return (
     <div className="notice">
       <strong>Left out to cut noise</strong>
@@ -41,6 +41,9 @@ function OmittedNotice({ report }: { readonly report: Report }) {
         {administratorAccess > 0 && <li>{plural(administratorAccess, 'permission')} held only by administrators, which is normal.</li>}
         {ownFiles > 0 && <li>{plural(ownFiles, 'permission')} this user has on their own files.</li>}
         {unlikelyFiles > 0 && <li>{plural(unlikelyFiles, 'file')} that matched a password pattern but didn’t seem to hold one. This is a guess, so check if you’re stuck.</li>}
+        {alertLines > 0 && <li>{plural(alertLines, 'line')} marked red on yellow where that is usually normal, such as what root’s own programs can do and network settings.</li>}
+        {redLines > 0 && <li>{plural(redLines, 'line')} that linPEAS colors plain red. It does that for many normal things.</li>}
+        {passwordLines > 0 && <li>{plural(passwordLines, 'line')} from password searches that didn’t seem to hold one. This is a guess, so check if you’re stuck.</li>}
         {otherNames > 0 && <li>{plural(otherNames, 'file')} listed only for having “user” or “pass” in the name.</li>}
       </ul>
       They’re still under “All sections”.
@@ -98,7 +101,7 @@ export function ReviewPage({ report }: { readonly report: Report }) {
     <>
       <h1>Needs review</h1>
       <p className="lead">{report.scan.hasColor
-        ? 'winPEAS marked these red, but this page has no explanation for them. Some may be harmless.'
+        ? 'These were marked as important, but this page has no explanation for them. Some may be harmless.'
         : 'This text has no colors, so these were picked by their wording. Some may be harmless, and others may be missing.'}</p>
       {report.review.map((group) => (
         <section key={group.lines[0]?.number}>
@@ -139,7 +142,7 @@ export function useListedLines(report: Report): readonly ListedLine[] {
 }
 
 export function RawPage({ report }: { readonly report: Report }) {
-  return <><h1>Raw output</h1><LineList items={useListedLines(report)} label="Raw winPEAS output" /></>;
+  return <><h1>Raw output</h1><LineList items={useListedLines(report)} label="Raw output" /></>;
 }
 
 export function SearchPage({ report, query, onSelect }: FindingsProps & { readonly query: string }) {

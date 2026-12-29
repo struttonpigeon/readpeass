@@ -36,12 +36,12 @@ describe('opening a scan', () => {
   });
   test('opens a dropped file, and says when nothing was recognized', async () => {
     const file = new File(['╔══════════╣ Users\n  Current user: bob'], 'out.txt');
-    fireEvent.drop(screen.getByLabelText('winPEAS output'), { dataTransfer: { files: [file], types: ['Files'] } });
+    fireEvent.drop(screen.getByLabelText('Scan output'), { dataTransfer: { files: [file], types: ['Files'] } });
     await screen.findByRole('heading', { name: 'Start here' });
     expect(pageText()).toContain('doesn’t prove the computer is secure');
   });
   test('opens pasted text', async () => {
-    fireEvent.change(screen.getByLabelText('winPEAS output'), { target: { value: '╔══════════╣ Wdigest\n Wdigest is active' } });
+    fireEvent.change(screen.getByLabelText('Scan output'), { target: { value: '╔══════════╣ Wdigest\n Wdigest is active' } });
     fireEvent.click(button('Show results'));
     expect(await screen.findByText('Windows keeps sign-in passwords in memory')).toBeTruthy();
   });
@@ -105,21 +105,21 @@ describe('reading a scan', () => {
   });
   test('starts again with an empty box', () => {
     fireEvent.click(button('New scan'));
-    expect(screen.getByLabelText<HTMLTextAreaElement>('winPEAS output').value).toBe('');
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Scan output').value).toBe('');
   });
   test('keeps earlier text when adding more output', () => {
     fireEvent.click(button('Add more output'));
-    expect(screen.getByLabelText<HTMLTextAreaElement>('winPEAS output').value).toContain('DEMO-WS01');
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Scan output').value).toContain('DEMO-WS01');
   });
 });
 
 test('reads output added after a scan that ended inside another section', async () => {
-  const type = (value: string) => fireEvent.change(screen.getByLabelText('winPEAS output'), { target: { value } });
+  const type = (value: string) => fireEvent.change(screen.getByLabelText('Scan output'), { target: { value } });
   type('=========|| UAC Settings\nEnableLUA value not equal to 1\n\n=========|| Registry Password Check\nThis will take some time');
   fireEvent.click(button('Show results'));
   await screen.findByText('User Account Control is turned off');
   fireEvent.click(button('Add more output'));
-  type(`${screen.getByLabelText<HTMLTextAreaElement>('winPEAS output').value}╔══════════╣ Wdigest\n Wdigest is active`);
+  type(`${screen.getByLabelText<HTMLTextAreaElement>('Scan output').value}╔══════════╣ Wdigest\n Wdigest is active`);
   fireEvent.click(button('Show results'));
   expect(await screen.findByText('Windows keeps sign-in passwords in memory')).toBeTruthy();
   expect(screen.getByText('User Account Control is turned off')).toBeTruthy();

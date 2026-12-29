@@ -1,21 +1,22 @@
 # readpeass
 
-winPEAS prints thousands of lines. readpeass turns them into a short, ranked list that says what
+winPEAS and linPEAS print thousands of lines. readpeass turns them into a short, ranked list that says what
 each problem means, why it matters, how to check it and how to fix it.
 
 **Open it here: https://struttonpigeon.github.io/readpeass/**
 
 ![The Start here page, listing the most serious findings first](docs/start-here.jpg)
 
-It only reads output you already have. It doesn't scan, exploit or change anything. Use winPEAS
-only on systems you have permission to test.
+It only reads output you already have. It doesn't scan, exploit or change anything. Use these
+tools only on systems you have permission to test.
 
 ## Use it
 
 1. Open the [website](https://struttonpigeon.github.io/readpeass/). To use it without internet, download
    [`dist/index.html`](dist/index.html) and open that instead. There is nothing to install.
-2. Paste the winPEAS output, or drop in a saved file.
-3. Press **Show results** and begin with **Start here**.
+2. Choose **winPEAS** or **linPEAS** at the top. If you pick the wrong one, the page notices.
+3. Paste the output, or drop in a saved file.
+4. Press **Show results** and begin with **Start here**.
 
 To add another piece or a second scan, use **Add more output** so that each one is read separately.
 
@@ -33,6 +34,7 @@ case you lose internet access.
 | winPEAS.exe, save to `out.txt` | `.\winPEASany.exe log` |
 | winPEAS.exe, one part at a time | `.\winPEASany.exe quiet servicesinfo` |
 | winPEAS.ps1, save to a file | `.\winPEAS.ps1 *> scan.out` |
+| linPEAS, save to a file | `./linpeas.sh \| tee /tmp/scan.out` |
 
 Don't save winPEAS.ps1 output as `.txt` or `.log`. It searches those files for passwords, so it can
 end up reading its own output and growing without limit.
@@ -56,7 +58,8 @@ end up reading its own output and growing without limit.
   longer need.
 - **winPEAS.ps1 registry results** have been tested only with made-up data.
 - **winPEAS.exe scans** have been tested only with made-up data based on its source code.
-- **Not supported:** `winPEAS.bat` and linPEAS.
+- **linPEAS** has been tested on one real scan, from Kali Linux.
+- **Not supported:** `winPEAS.bat`, and the macOS checks in linPEAS.
 
 ## Develop
 
@@ -79,12 +82,13 @@ limit). Use a shorter path.
 |---|---|
 | `src/parser` | Decodes text, repairs pastes, splits sections |
 | `src/rules` | Findings, ranking and hiding secrets |
+| `src/linux` | The same for linPEAS |
 | `src/ui` | The page |
-| `src/sample` | A made-up scan for the example and the tests |
+| `src/sample` | Made-up scans for the examples and the tests |
 
 **To add a finding,** add an entry to a file in `src/rules` and an example to `rules.test.ts`. The
 tests fail if a rule has no example. winPEAS.ps1 wording lives in `src/rules/ps1.ts`, with its
-examples in `ps1.test.ts`. Rules follow the wording in PEASS-ng commit `f96ba75`, so a later
+examples in `ps1.test.ts`. linPEAS findings are in `src/linux/rules.ts`, with examples in `linux.test.ts`. Rules follow the wording in PEASS-ng commit `f96ba75`, so a later
 winPEAS release may need updates.
 
 ## Credits

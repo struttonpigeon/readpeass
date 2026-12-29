@@ -3,7 +3,7 @@ import type { Line, Scan } from '../parser/types';
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
-export const CATEGORIES = ['Passwords', 'Services', 'Users', 'Programs', 'System'] as const;
+export const CATEGORIES = ['Passwords', 'Services', 'Users', 'Programs', 'Files', 'System'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** One occurrence, such as one service, with the lines that show it. */
@@ -43,5 +43,5 @@ export interface Report {
   /** Lines that look important but that no rule explains. */
   readonly review: readonly ReviewGroup[];
   /** Results left out on purpose, by count. */
-  readonly omitted: { readonly administratorAccess: number; readonly ownFiles: number; readonly unlikelyFiles: number; readonly otherNames: number };
+  readonly omitted: { readonly administratorAccess: number; readonly ownFiles: number; readonly unlikelyFiles: number; readonly otherNames: number; readonly redLines: number; readonly alertLines: number; readonly passwordLines: number };
 }
