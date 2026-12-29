@@ -1,6 +1,10 @@
 import type { Layout, Repairs } from './repair';
 
-export type Color = 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'gray';
+/** Which program wrote the output. */
+export type Tool = 'winpeas' | 'linpeas';
+
+/** "alert" is linPEAS's red on yellow, for what it rates most likely to matter. */
+export type Color = 'alert' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'gray';
 
 export interface Segment {
   readonly text: string;
@@ -15,6 +19,7 @@ export interface Line {
   readonly segments: readonly Segment[];
   /** True when this is the wrapped remainder of a secret on an earlier line. */
   readonly continuesSecret?: true;
+  readonly tool?: Tool;
 }
 
 export interface Section {
@@ -43,7 +48,11 @@ export interface Scan {
   readonly hasColor: boolean;
   readonly host: Host;
   readonly repairs: Repairs;
+  readonly tool: Tool;
 }
 
-export const isRed = (line: Line): boolean =>
-  line.segments.some((segment) => segment.color === 'red' && segment.text.trim() !== '');
+const hasColor = (line: Line, colors: readonly Color[]): boolean =>
+  line.segments.some(({ color, text }) => color !== null && colors.includes(color) && text.trim() !== '');
+
+export const isAlert = (line: Line): boolean => hasColor(line, ['alert']);
+export const isRed = (line: Line): boolean => hasColor(line, ['alert', 'red']);

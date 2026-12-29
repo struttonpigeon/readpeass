@@ -160,7 +160,7 @@ describe('results that must not be lost', () => {
   test('counts everything it leaves out', () => {
     const text = WHOAMI + section('Checking user permissions on running processes', "Identity DEMO-PC\\bob has 'FullControl' perms for C:\\Users\\bob\\a.exe", "Identity BUILTIN\\Administrators has 'FullControl' perms for C:\\b.exe")
       + section(SEARCH, "C:\\Program Files\\App\\passwords.txt contains the word 'pass'", "C:\\Users\\bob\\user.txt contains the word 'user' -excluding the 'users' directory");
-    expect(analyze(parseScan(text)).omitted).toEqual({ administratorAccess: 1, ownFiles: 1, unlikelyFiles: 0, otherNames: 2 });
+    expect(analyze(parseScan(text)).omitted).toEqual({ administratorAccess: 1, ownFiles: 1, unlikelyFiles: 0, otherNames: 2, redLines: 0, alertLines: 0, passwordLines: 0 });
   });
   test.each([
     ['C:\\Windows\\System32\\inetsrv\\appcmd.exe exists!', 'APPcmd Check'],

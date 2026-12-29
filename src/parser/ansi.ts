@@ -7,9 +7,16 @@ const COLOR_BY_CODE: Readonly<Record<number, Color>> = {
   90: 'gray', 91: 'red', 92: 'green', 93: 'yellow', 94: 'blue', 95: 'magenta', 96: 'cyan',
 };
 
+/** Extended colours carry extra numbers, such as "38;2;r;g;b", which are not codes themselves. */
+const EXTENDED_COLOR = /(?:^|;)[34]8;(?:2;\d*;\d*;\d*|5;\d*)/g;
+const YELLOW_BACKGROUND = 103;
+
 function nextColor(params: string, current: Color | null): Color | null {
-  return params.split(';').reduce<Color | null>((color, part) => {
+  const codes = params.replace(EXTENDED_COLOR, '');
+  if (params !== '' && codes === '') return current;
+  return codes.split(';').reduce<Color | null>((color, part) => {
     const code = Number(part || 0);
+    if (code === YELLOW_BACKGROUND && color === 'red') return 'alert';
     // 0 resets; 37/39/97 are the terminal's ordinary text colours.
     if (code === 0 || code === 37 || code === 39 || code === 97) return null;
     return COLOR_BY_CODE[code] ?? color;

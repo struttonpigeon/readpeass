@@ -65,7 +65,7 @@ export function FindingDetail({ finding, onBack }: DetailProps) {
       </p>
       <Part title="What it means"><p>{finding.meaning}</p></Part>
       <Part title="Why it matters"><p>{finding.impact}</p></Part>
-      <Part title="What winPEAS found">
+      <Part title="What the scan found">
         <LineList items={items} label="Evidence from the scan" />
       </Part>
       <Part title="How to check"><TextWithCode text={finding.verify} /></Part>

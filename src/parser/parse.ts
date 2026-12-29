@@ -1,11 +1,14 @@
 import { parseAnsiLine } from './ansi';
+import { markPrivateKeys } from './keys';
 import { endsSection, printsOtherText, ps1Group, ps1Heading, SECRET_VARIABLE } from './ps1';
 import { isShellPrompt, repairText } from './repair';
 import type { Layout, RepairedLine } from './repair';
-import type { Color, Host, Line, Scan, Section } from './types';
+import { buildLinuxSections, readLinuxHost } from '../linux/sections';
+import type { Color, Host, Line, Scan, Section, Tool } from './types';
 
 const MAIN_HEADING = /^\s*═{5,}╣([^╠]*)╠═*\s*$/;
 const HEADING = /^\s*╔═+╣(.*)$/;
+const LINUX_SUB_HEADING = /^══╣/;
 const NOTE = /^\s*╚\s?/;
 /** A note whose "╚" became another symbol; only trusted directly under a heading. */
 const DAMAGED_NOTE = /^\s*[?+>└\uFFFD]{1,3}\s/;
@@ -43,7 +46,7 @@ function createDraft(heading: string, lineNumber: number, layout: Layout, partia
   };
 }
 
-const isHeading = (text: string): boolean => MAIN_HEADING.test(text) || HEADING.test(text) || ps1Heading(text) !== null;
+const isHeading = (text: string): boolean => MAIN_HEADING.test(text) || HEADING.test(text) || LINUX_SUB_HEADING.test(text) || ps1Heading(text) !== null;
 
 function toLines(source: readonly RepairedLine[]): Line[] {
   let color: Color | null = null;
@@ -121,6 +124,10 @@ function buildExeSections(lines: readonly Line[]): Draft[] {
   return sections;
 }
 
+const SECTION_BUILDERS: Readonly<Record<Layout, (lines: readonly Line[]) => Section[]>> = {
+  exe: buildExeSections, ps1: buildPs1Sections, linpeas: buildLinuxSections,
+};
+
 function buildSections(lines: readonly Line[], source: readonly RepairedLine[]): Section[] {
   const starts = source.flatMap(({ layout, startsPart }, index) =>
     (startsPart || source[index - 1]?.layout !== layout ? [index] : []));
@@ -128,7 +135,7 @@ function buildSections(lines: readonly Line[], source: readonly RepairedLine[]):
     const stretch = lines.slice(start, starts[i + 1] ?? lines.length);
     const layout = source[start]?.layout ?? 'exe';
     const cutOffStart = source[start]?.startsPart ? readCutOffStart(stretch, layout) : null;
-    const sections = layout === 'ps1' ? buildPs1Sections(stretch) : buildExeSections(stretch);
+    const sections = SECTION_BUILDERS[layout](stretch);
     return cutOffStart ? [cutOffStart, ...sections] : sections;
   });
 }
@@ -168,9 +175,9 @@ function readHost(sections: readonly Section[]): Host {
 }
 
 /** Repairs winPEAS output and splits it into ordered sections. Never throws on odd input. */
-export function parseScan(text: string): Scan {
-  const { lines: source, ...repairs } = repairText(text);
-  const lines = markWrappedSecrets(toLines(source), source);
+export function parseScan(text: string, tool: Tool = 'winpeas'): Scan {
+  const { lines: source, ...repairs } = repairText(text, tool);
+  const lines = markPrivateKeys(markWrappedSecrets(toLines(source), source)).map((line) => ({ ...line, tool }));
   const sections = buildSections(lines, source);
   const nonBlank = lines.filter((line) => line.text.trim()).length;
   const colored = lines.filter((line) => line.segments.some((segment) => segment.color !== null)).length;
@@ -178,7 +185,8 @@ export function parseScan(text: string): Scan {
     lines,
     sections,
     hasColor: colored > nonBlank * MIN_COLORED_SHARE,
-    host: readHost(sections),
+    host: tool === 'linpeas' ? readLinuxHost(sections) : readHost(sections),
     repairs,
+    tool,
   };
 }
