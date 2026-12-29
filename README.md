@@ -3,6 +3,8 @@
 winPEAS prints thousands of lines. readpeass turns them into a short, ranked list that says what
 each problem means, why it matters, how to check it and how to fix it.
 
+**Open it here: https://struttonpigeon.github.io/readpeass/**
+
 ![The Start here page, listing the most serious findings first](docs/start-here.jpg)
 
 It only reads output you already have. It doesn't scan, exploit or change anything. Use winPEAS
@@ -10,7 +12,8 @@ only on systems you have permission to test.
 
 ## Use it
 
-1. Download [`dist/index.html`](dist/index.html) and open it in a browser. There is nothing to install.
+1. Open the [website](https://struttonpigeon.github.io/readpeass/). To use it without internet, download
+   [`dist/index.html`](dist/index.html) and open that instead. There is nothing to install.
 2. Paste the winPEAS output, or drop in a saved file.
 3. Press **Show results** and begin with **Start here**.
 
@@ -18,6 +21,10 @@ To add another piece or a second scan, use **Add more output** so that each one 
 
 The page is a single file that works offline. A security policy built into it blocks network
 requests, so your scan stays in the page.
+
+**Taking an exam?** The page only sorts and explains text you give it, using fixed rules and no AI. Exam
+rules differ, so check that yours allows outside websites and tools, and download the page beforehand in
+case you lose internet access.
 
 ### Getting good output
 
@@ -52,6 +59,8 @@ end up reading its own output and growing without limit.
 - **Not supported:** `winPEAS.bat` and linPEAS.
 
 ## Develop
+
+Every push to `main` runs the tests, then updates the website if they pass.
 
 Needs a current version of [Node.js](https://nodejs.org).
 
