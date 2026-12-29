@@ -82,3 +82,8 @@ winPEAS release may need updates.
 
 Reads the output of [PEASS-ng](https://github.com/peass-ng/PEASS-ng) by Carlos Polop. This is a
 separate project and isn't affiliated with it.
+
+## Licence
+
+[MIT](LICENSE). The built page includes [React](https://react.dev), which is also
+MIT-licensed ([notice](THIRD-PARTY.md)).
